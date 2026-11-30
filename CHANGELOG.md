@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.29.31
+- Fixed: in the Device tab's Spool editor, picking a different material in the dropdown did nothing to the **Nozzle temp** box - it stayed at whatever it showed when the editor opened, even after switching materials several times. This happened on vanilla-Klipper/ZR printers specifically (the ones that store an explicit temperature per slot): the dropdown's change handler (`spMat`) had a guard that made it a no-op exactly for those printers. Factory printers (which show a material-default, read-only temp) were never affected. Changing material now refreshes the temp box to that material's default on both printer types, same as before for factory boards.
+
 ## 0.29.30
 - Fixed: a printer's nickname (the **Name** button) disappeared from the dropdown every time you switched printers, reconnected, or reopened Orca - the real everyday cause of names "not sticking" (0.29.29 fixed a narrower case: a name surviving a *plugin update*, which is a different bug and stays fixed). Cause: picking a printer/pressing Connect sends a short internal "defaults" message with no labels in it, and the UI's one `defaults` handler was unconditionally replacing the whole nickname list with whatever that message carried - emptying it out whenever a message without labels arrived. The backend now includes the saved nicknames in that message too, and the UI no longer wipes its nickname list when a message happens not to carry one.
 
