@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.29.33
+- Changed: the "no filament" label (a toolhead has a colour/material set but the printer reports nothing actually loaded) is now bigger, bold and bright white instead of the small, dim text it was - easier to spot at a glance. The "nozzle" label under the temperature card is unchanged.
+
+## 0.29.32
+- Changed: an empty toolhead/ACE slot in the Device tab now dims the whole card (circle outline, pencil icon and "Toolhead N" label fade to about 40% opacity) instead of just showing a dashed outline, so an empty slot reads clearly against a loaded one at a glance.
+
 ## 0.29.31
 - Fixed: in the Device tab's Spool editor, picking a different material in the dropdown did nothing to the **Nozzle temp** box - it stayed at whatever it showed when the editor opened, even after switching materials several times. This happened on vanilla-Klipper/ZR printers specifically (the ones that store an explicit temperature per slot): the dropdown's change handler (`spMat`) had a guard that made it a no-op exactly for those printers. Factory printers (which show a material-default, read-only temp) were never affected. Changing material now refreshes the temp box to that material's default on both printer types, same as before for factory boards.
 

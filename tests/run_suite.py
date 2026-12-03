@@ -213,6 +213,17 @@ def main():
     check("host_labels: clearing a name removes it",
           "10.0.0.5" not in labels_c, detail=str(labels_c))
 
+    # ---- empty spool slots are dimmed (CSS-only, can't drive a DOM here, so just check the
+    # rule survives) --------------------------------------------------------------------------
+    with open(target, encoding="utf-8") as fh:
+        raw_src = fh.read()
+    check("CSS: .slot.empty is dimmed (opacity rule present)",
+          ".slot.empty{opacity:.4}" in raw_src)
+    check("CSS: the 'no filament' label is bigger/bold/bright white (nf rule present)",
+          ".slot .spl small.nf{font-size:12px;font-weight:700;color:#fff;opacity:1}" in raw_src)
+    check("markup: the 'no filament' <small> carries the nf class",
+          '<small class="nf">no filament</small>' in raw_src)
+
     # ---- clean up fixture pollution from a fake OSError test, if any ------------------------
 
     print()

@@ -5,9 +5,9 @@
 # name = "WM Device"
 # description = "Device tab for the WonderMaker Ultra series and ACE Pro printers (Moonraker): live status, temperature trends, toolheads with colour and material, position, camera, grouped messages, file list, print history, pause/resume/cancel and start print. The plugin talks to the printer; the tab only shows what it receives. On factory printers (the stock touchscreen board), the chamber light button is always shown, and a spool colour/material change saved here normally only shows up on the touchscreen after its app restarts. Controlling the light and the instant screen/colour updates need the optional wm-screen-sync-http helper - without it, the light button just explains how to install it, and the touchscreen catches up on its own next app restart. If you install that optional helper on the printer over SSH (one-time command, see the README's 'Factory printers: live screen refresh' section), the touchscreen updates immediately after a colour/material change and after a light toggle, and the light button itself turns green while the light is on. On a factory printer without the helper, the Device tab now also shows an 'Install helper on printer' button (macOS/Linux builds of Orca only) that runs the same one-line SSH install for you, after you confirm a warning popup; the username and password fields are pre-filled with the factory default login and can be edited."
 # author = "ducati1198"
-# version = "0.29.31"
+# version = "0.29.33"
 # ///
-"""WM Device v0.29.31.
+"""WM Device v0.29.33.
 
 Reads the printer with GET requests every 2 s. The only things it ever WRITES are the buttons you press:
 Pause, Resume, Cancel (asks first), Print a file (asks first), and the Controls card: set a temperature,
@@ -1532,7 +1532,9 @@ button{border-radius:10px;padding:8px 16px;font-weight:600}
 .slot .spl{width:84px;height:84px;border-radius:50%;margin:0 auto;border:2px solid rgba(255,255,255,.12)}
 .slot.act .spl{box-shadow:none;border-color:rgba(255,255,255,.12)}
 .slot.empty .spl{border:2px dashed var(--orca-border)}
+.slot.empty{opacity:.4}
 .slot .spl small{font-size:10px}
+.slot .spl small.nf{font-size:12px;font-weight:700;color:#fff;opacity:1}
 .slot .spl.sp{border:0!important;overflow:visible}.slot .spl.sp small{position:relative;color:#fff}
 .slot .tl{margin-top:10px;font-size:13px}
 .acecard{background:var(--card2);border-radius:12px}
@@ -1650,7 +1652,7 @@ body[data-th="b"] .ni.sel,body[data-th="a"] .ni.sel{color:var(--orca-fg)}
 <div class="ni" id="n-hist" onclick="showTab('hist')">History</div>
 <div class="ni" id="n-tl" onclick="showTab('tl')">Timelapse</div>
 <div class="ni" id="n-msgs" onclick="showTab('msgs')">Messages</div>
-<div class="muted" style="padding:16px" id="verbox">v0.29.31</div></div>
+<div class="muted" style="padding:16px" id="verbox">v0.29.33</div></div>
 <div id="content">
 <div class="top">
 <select id="preset" onchange="pick()"><option value="">Other address...</option></select>
@@ -2132,7 +2134,7 @@ function render(m){
   for(var i=0;i<4;i++){var x=s[names[i]];if(!x)continue;
     var f=s["filament_switch_sensor filament"+i],d=s["filament_switch_sensor docked"+i],k=sl[i]||{};
     var present=f&&f.filament_detected,col=k.colour||"",act=cur===names[i];
-    var inner=(col||k.material)?((col?'<span style="position:absolute;inset:0;display:flex">'+spool(col,"100%")+'</span>':'')+(col?'':'<span>'+esc(k.material||"set")+'</span>')+(!present?'<small>no filament</small>':'')+'<span class="pen">&#9998;</span>'):('<span>'+(present?"Set colour":"Empty")+'</span><span class="pen">&#9998;</span>');
+    var inner=(col||k.material)?((col?'<span style="position:absolute;inset:0;display:flex">'+spool(col,"100%")+'</span>':'')+(col?'':'<span>'+esc(k.material||"set")+'</span>')+(!present?'<small class="nf">no filament</small>':'')+'<span class="pen">&#9998;</span>'):('<span>'+(present?"Set colour":"Empty")+'</span><span class="pen">&#9998;</span>');
     var st2=(present||!col?'':'opacity:.55;');
     h+='<div class="slot'+(act?' act':'')+((col||k.material)?'':' empty')+'" onclick="editSpool('+i+')"><div class="spl'+(col?' sp':'')+'" style="'+st2+'">'+inner+'</div>'
      +'<div class="tl">T'+(i+1)+(col&&k.material?' '+esc(k.material):'')+(act?' (active)':'')+'</div><div class="tt">'+t(x.temperature)+' / '+(x.target>0?t(x.target):"off")+'</div>'
