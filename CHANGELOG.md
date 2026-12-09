@@ -1,5 +1,8 @@
 # Changelog
 
+## Screen-sync helper (no plugin version change)
+- Fixed: on a stock factory printer the **Light** button did nothing even with the screen live-refresh helper installed - the helper's `/light` reported `/usr/local/sbin/wm-chamber-light not found on this board` ([issue #1](https://github.com/ducati1198/wm-orca-slicer-plugin/issues/1), thanks Michael). That script only existed on boards that also had the vanilla Klipper screen-board install. `install_screen_sync.sh` now installs it (`screen-sync/wm-chamber-light`: GPIO2_B4 / sysfs gpio76, high = on, exports the pin and sets it as an output if needed), but only when the file is missing, so an existing copy is never replaced. Re-running the installer (or the Device tab's **Install helper on printer** button) picks up the fix. Uninstall steps updated to remove the script only if the installer added it.
+
 ## 0.29.33
 - Changed: the "no filament" label (a toolhead has a colour/material set but the printer reports nothing actually loaded) is now bigger, bold and bright white instead of the small, dim text it was - easier to spot at a glance. The "nozzle" label under the temperature card is unchanged.
 

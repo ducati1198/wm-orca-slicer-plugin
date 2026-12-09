@@ -245,13 +245,16 @@ On a factory printer, installing this helper also lets the **Light** button (2.3
 
 What it installs: one small Python service (`wm_screen_sync_http.py`, [screen-sync/](screen-sync/)) that runs as root and listens on port 8766. It only ever re-reads `tmt1.ini` and copies the same colour/material numbers into the running screen app's memory — it never touches Klipper and never sends G-code. Like Fluidd/Moonraker itself, it has no login of its own, so only install it on a network you trust.
 
+It also installs the small chamber light script `/usr/local/sbin/wm-chamber-light` ([screen-sync/wm-chamber-light](screen-sync/wm-chamber-light)) that the Light button needs. A stock factory board doesn't have one, because the factory app switches the light pin itself. The script switches the same pin (GPIO2_B4, sysfs `gpio76`, high = on). The installer only adds it when the file is missing, so an existing copy (for example from the vanilla Klipper screen-board install) is never replaced.
+
 To remove it again (there is no uninstall button in the tab yet - this always needs the terminal):
 ```
 sudo systemctl disable --now wm-screen-sync-http
 sudo rm -f /usr/local/sbin/wm-screen-sync-http /etc/systemd/system/wm-screen-sync-http.service
+[ -f /var/lib/wm-screen-sync/installed-chamber-light ] && sudo rm -f /usr/local/sbin/wm-chamber-light /var/lib/wm-screen-sync/installed-chamber-light
 sudo systemctl daemon-reload
 ```
-Run the three lines together: deleting the files without first running `systemctl disable --now` leaves the service running in memory with its files already gone, until the next reboot.
+The third line removes the chamber light script only if this installer put it there. Run the lines together: deleting the files without first running `systemctl disable --now` leaves the service running in memory with its files already gone, until the next reboot.
 
 ### 2.4 ACE Pro and Endless spool
 
@@ -388,7 +391,7 @@ If you ask for help, give the plugin version (shown at the bottom of the tab's l
 | `docs/img/` | The pictures used in this README |
 | `CHANGELOG.md` | What changed in each version |
 | `LICENSE` | GNU General Public License v3 |
-| `screen-sync/` | Optional helper for factory printers ([2.4b](#24b-factory-printers-live-screen-refresh-optional)): `wm_screen_sync_http.py` (the service), `wm-screen-sync-http.service` (systemd unit), `install_screen_sync.sh` (one-time installer) |
+| `screen-sync/` | Optional helper for factory printers ([2.4b](#24b-factory-printers-live-screen-refresh-optional)): `wm_screen_sync_http.py` (the service), `wm-screen-sync-http.service` (systemd unit), `wm-chamber-light` (chamber light script, installed only if missing), `install_screen_sync.sh` (one-time installer) |
 | `.github/workflows/release.yml` | Publishes a GitHub release (tag, notes, `wm_device.py`) when `RELEASE` changes; notes are in `docs/release-notes/` |
 | `RELEASE` | The release number the workflow publishes (now 1.2.0) |
 

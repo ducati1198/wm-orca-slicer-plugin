@@ -16,10 +16,11 @@ also used as the .36/.37 screen boards in this project). Listens on
   touchscreen redraws without restarting that app.
 - GET  /light           reports the chamber light's current state (on/off).
 - POST /light?action=on|off|toggle  turns the chamber light on/off/toggle.
-  This runs the same /usr/local/sbin/wm-chamber-light script the physical
-  "Chamber light" button on the touchscreen already uses every day - this
-  helper already runs as root, so it calls the script directly with no sudo
-  needed. It never touches any GPIO directly itself.
+  This runs the /usr/local/sbin/wm-chamber-light script (GPIO2_B4 = sysfs
+  gpio76, high = on - the same pin the factory touchscreen app switches).
+  install_screen_sync.sh installs that script if the board doesn't have one
+  yet. This helper already runs as root, so it calls the script directly with
+  no sudo needed. It never touches any GPIO directly itself.
   After a successful on/off/toggle it also writes a single byte into the
   screen app's own in-memory "is the bulb icon on" flag (the same flag the
   app itself already re-reads from the real GPIO pin every ~10 seconds on
@@ -53,9 +54,9 @@ Caveats:
   this on a network you trust, the same way Fluidd/Moonraker itself has no
   login by default.
 - The /light endpoint depends on /usr/local/sbin/wm-chamber-light existing
-  on this board (it is part of the main wm-ultra-rpi screen-board install).
-  If that script is missing, /light reports the error rather than guessing
-  at a GPIO.
+  on this board. install_screen_sync.sh installs it when missing (a stock
+  factory board has none). If it is still missing, /light reports the error
+  rather than guessing at a GPIO.
 - Entirely optional. Uninstall any time with:
     sudo systemctl disable --now wm-screen-sync-http
     sudo rm /usr/local/sbin/wm-screen-sync-http /etc/systemd/system/wm-screen-sync-http.service
