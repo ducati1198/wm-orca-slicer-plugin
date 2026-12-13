@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.29.34
+- Changed: toolheads are now named **T0 to T3** everywhere in the Device tab (Klipper numbering), to match the printer itself (WM_Ultra_Vanilla_Klipper 2.50.7 renamed all its messages, windows, KlipperScreen pages and the Fluidd Toolheads card the same way). Before, the tab mixed both styles: the toolhead tiles, the Spool editor title, the temperature rows ("Tool 1" to "Tool 4"), the endless spool ring and chips, the endless spool notices, and the result messages (temperature set, spool saved, endless spool pair) said 1 to 4, while the tool-mapping window already said T0 to T3. Slicer filaments stay **Filament 1 to 4**, as Orca shows them, and ACE Pro slots keep their own numbering. Nothing the plugin sends to the printer changed: macro names, parameters, saved variables and G-code were always 0 to 3.
+
 ## Screen-sync helper (no plugin version change)
 - Fixed: on a stock factory printer the **Light** button did nothing even with the screen live-refresh helper installed - the helper's `/light` reported `/usr/local/sbin/wm-chamber-light not found on this board` ([issue #1](https://github.com/ducati1198/wm-orca-slicer-plugin/issues/1), thanks Michael). That script only existed on boards that also had the vanilla Klipper screen-board install. `install_screen_sync.sh` now installs it (`screen-sync/wm-chamber-light`: GPIO2_B4 / sysfs gpio76, high = on, exports the pin and sets it as an output if needed), but only when the file is missing, so an existing copy is never replaced. Re-running the installer (or the Device tab's **Install helper on printer** button) picks up the fix. Uninstall steps updated to remove the script only if the installer added it.
 

@@ -224,6 +224,19 @@ def main():
     check("markup: the 'no filament' <small> carries the nf class",
           '<small class="nf">no filament</small>' in raw_src)
 
+    # ---- toolheads are named T0..T3 (Klipper numbering) everywhere the user sees them -----------
+    # (0.29.34; the printer side renamed the same way in WM_Ultra_Vanilla_Klipper 2.50.7)
+    import re as _re
+    one_based = [p for p in (r'"Toolhead "\+\(', r'"T"\+\(i\+1\)', r"'T'\+\(i\+1\)", r'toolhead \{[a-z0-9_]+ ?\+ ?1\}',
+                             r'>Tool [1-4]<', r'toolheads? 1(-| to )4') if _re.search(p, raw_src)]
+    check("labels: no 1-based toolhead names left (Toolhead N+1, T(i+1), Tool 1-4)", not one_based)
+    check("labels: temperature rows are T0..T3",
+          all('<span class="tn">T%d</span><span class="tc" id="tc%d">' % (k, k) in raw_src for k in range(4)))
+    check("labels: tiles, spool editor and endless ring use T+i",
+          "'<div class=\"tl\">T'+i+" in raw_src and '$("spT").textContent="T"+i;' in raw_src
+          and 'var T=function(i){return"T"+i}' in raw_src)
+    check("labels: slicer side still says Filament 1..4", '"Filament "+(i+1)' in raw_src)
+
     # ---- clean up fixture pollution from a fake OSError test, if any ------------------------
 
     print()

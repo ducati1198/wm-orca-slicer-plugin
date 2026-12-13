@@ -5,9 +5,9 @@
 # name = "WM Device"
 # description = "Device tab for the WonderMaker Ultra series and ACE Pro printers (Moonraker): live status, temperature trends, toolheads with colour and material, position, camera, grouped messages, file list, print history, pause/resume/cancel and start print. The plugin talks to the printer; the tab only shows what it receives. On factory printers (the stock touchscreen board), the chamber light button is always shown, and a spool colour/material change saved here normally only shows up on the touchscreen after its app restarts. Controlling the light and the instant screen/colour updates need the optional wm-screen-sync-http helper - without it, the light button just explains how to install it, and the touchscreen catches up on its own next app restart. If you install that optional helper on the printer over SSH (one-time command, see the README's 'Factory printers: live screen refresh' section), the touchscreen updates immediately after a colour/material change and after a light toggle, and the light button itself turns green while the light is on. On a factory printer without the helper, the Device tab now also shows an 'Install helper on printer' button (macOS/Linux builds of Orca only) that runs the same one-line SSH install for you, after you confirm a warning popup; the username and password fields are pre-filled with the factory default login and can be edited."
 # author = "ducati1198"
-# version = "0.29.33"
+# version = "0.29.34"
 # ///
-"""WM Device v0.29.33.
+"""WM Device v0.29.34.
 
 Reads the printer with GET requests every 2 s. The only things it ever WRITES are the buttons you press:
 Pause, Resume, Cancel (asks first), Print a file (asks first), and the Controls card: set a temperature,
@@ -1156,9 +1156,9 @@ class Poller:
                 else:
                     i = int(target)
                     if i not in range(HEADS) or not 0 <= val <= 300:
-                        raise ValueError("toolhead 1 to 4, 0 to 300 C only")
+                        raise ValueError("toolhead T0 to T3, 0 to 300 C only")
                     script = f"SET_HEATER_TEMPERATURE HEATER={EXTRUDERS[i]} TARGET={val:.0f}"
-                    text = f"toolhead {i + 1} {val:.0f} C"
+                    text = f"T{i} {val:.0f} C"
             elif kind == "fan":
                 name = str(p.get("name", ""))
                 val = float(p.get("value"))
@@ -1247,11 +1247,11 @@ class Poller:
                 hexv = str(p.get("hex", "")).lstrip("#").upper()
                 if t not in range(HEADS) or mat not in range(0, 16) or not (temp == 0 or 150 <= temp <= 300) \
                         or not re.fullmatch(r"[0-9A-F]{6}", hexv):
-                    raise ValueError("toolhead 1-4, material 0-15, colour RRGGBB, temperature 0 or 150-300 only")
+                    raise ValueError("toolhead T0 to T3, material 0-15, colour RRGGBB, temperature 0 or 150-300 only")
                 script = f"_ZR_SET_TOOL_INFO T={t} HEX={hexv} MAT={mat} TEMP={temp}"
                 legacy = f"ZR_SET_TOOL_INFO T={t} HEX={hexv} MAT={mat} TEMP={temp}"
                 mname = ZR_MATERIALS[midx] if midx is not None and 0 <= midx < len(ZR_MATERIALS) else SPOOL_MATS.get(mat, 'empty')
-                text = f"toolhead {t + 1}: {mname} #{hexv}" + (f" {temp} C" if temp else "")
+                text = f"T{t}: {mname} #{hexv}" + (f" {temp} C" if temp else "")
             elif kind == "dry":
                 if p.get("on"):
                     temp = int(p.get("temp"))
@@ -1292,11 +1292,11 @@ class Poller:
             elif kind == "endless_go":
                 frm, to = int(p.get("frm")), int(p.get("to"))
                 if frm not in range(HEADS) or to not in range(HEADS) or frm == to:
-                    raise ValueError("two different toolheads 1-4 only")
+                    raise ValueError("two different toolheads T0 to T3 only")
                 if state != "paused":
                     raise ValueError("the print must be paused")
                 script = f"_WM_ENDLESS_CONTINUE FROM={frm} TO={to}"
-                text = f"endless spool: toolhead {frm + 1} to toolhead {to + 1}"
+                text = f"endless spool: T{frm} to T{to}"
             elif kind == "restart":
                 # Moonraker's dedicated endpoint (not a gcode RESTART) - works even if Klipper is in
                 # an error/shutdown state, since that's exactly when a restart is needed.
@@ -1652,7 +1652,7 @@ body[data-th="b"] .ni.sel,body[data-th="a"] .ni.sel{color:var(--orca-fg)}
 <div class="ni" id="n-hist" onclick="showTab('hist')">History</div>
 <div class="ni" id="n-tl" onclick="showTab('tl')">Timelapse</div>
 <div class="ni" id="n-msgs" onclick="showTab('msgs')">Messages</div>
-<div class="muted" style="padding:16px" id="verbox">v0.29.33</div></div>
+<div class="muted" style="padding:16px" id="verbox">v0.29.34</div></div>
 <div id="content">
 <div class="top">
 <select id="preset" onchange="pick()"><option value="">Other address...</option></select>
@@ -1736,10 +1736,10 @@ body[data-th="b"] .ni.sel,body[data-th="a"] .ni.sel{color:var(--orca-fg)}
 <div class="panel"><div class="ph">Controls</div><div class="pb cx cxrow">
 <div class="cxc"><div class="cxl">Temperature</div>
 <div class="thd"><span>Heater</span><span>Now</span><span>Target</span><span></span></div>
-<div class="trow"><span class="tn">Tool 1</span><span class="tc" id="tc0">-</span><div class="ti"><input id="ti0" type="number" min="0" max="300" placeholder="0" oninput="TD['0']=1" onkeydown="if(event.key==='Enter')setT('0')"><em>&deg;C</em></div><button class="go" onclick="setT('0')">Set</button></div>
-<div class="trow"><span class="tn">Tool 2</span><span class="tc" id="tc1">-</span><div class="ti"><input id="ti1" type="number" min="0" max="300" placeholder="0" oninput="TD['1']=1" onkeydown="if(event.key==='Enter')setT('1')"><em>&deg;C</em></div><button class="go" onclick="setT('1')">Set</button></div>
-<div class="trow"><span class="tn">Tool 3</span><span class="tc" id="tc2">-</span><div class="ti"><input id="ti2" type="number" min="0" max="300" placeholder="0" oninput="TD['2']=1" onkeydown="if(event.key==='Enter')setT('2')"><em>&deg;C</em></div><button class="go" onclick="setT('2')">Set</button></div>
-<div class="trow"><span class="tn">Tool 4</span><span class="tc" id="tc3">-</span><div class="ti"><input id="ti3" type="number" min="0" max="300" placeholder="0" oninput="TD['3']=1" onkeydown="if(event.key==='Enter')setT('3')"><em>&deg;C</em></div><button class="go" onclick="setT('3')">Set</button></div>
+<div class="trow"><span class="tn">T0</span><span class="tc" id="tc0">-</span><div class="ti"><input id="ti0" type="number" min="0" max="300" placeholder="0" oninput="TD['0']=1" onkeydown="if(event.key==='Enter')setT('0')"><em>&deg;C</em></div><button class="go" onclick="setT('0')">Set</button></div>
+<div class="trow"><span class="tn">T1</span><span class="tc" id="tc1">-</span><div class="ti"><input id="ti1" type="number" min="0" max="300" placeholder="0" oninput="TD['1']=1" onkeydown="if(event.key==='Enter')setT('1')"><em>&deg;C</em></div><button class="go" onclick="setT('1')">Set</button></div>
+<div class="trow"><span class="tn">T2</span><span class="tc" id="tc2">-</span><div class="ti"><input id="ti2" type="number" min="0" max="300" placeholder="0" oninput="TD['2']=1" onkeydown="if(event.key==='Enter')setT('2')"><em>&deg;C</em></div><button class="go" onclick="setT('2')">Set</button></div>
+<div class="trow"><span class="tn">T3</span><span class="tc" id="tc3">-</span><div class="ti"><input id="ti3" type="number" min="0" max="300" placeholder="0" oninput="TD['3']=1" onkeydown="if(event.key==='Enter')setT('3')"><em>&deg;C</em></div><button class="go" onclick="setT('3')">Set</button></div>
 <div class="trow"><span class="tn">Bed</span><span class="tc" id="tcbed">-</span><div class="ti"><input id="tibed" type="number" min="0" max="120" placeholder="0" oninput="TD['bed']=1" onkeydown="if(event.key==='Enter')setT('bed')"><em>&deg;C</em></div><button class="go" onclick="setT('bed')">Set</button></div>
 <div class="trow"><span class="tn">Chamber</span><span class="tc" id="tcchamber">-</span><div class="ti"><input id="tichamber" type="number" min="0" max="70" placeholder="0" oninput="TD['chamber']=1" onkeydown="if(event.key==='Enter')setT('chamber')"><em>&deg;C</em></div><button class="go" onclick="setT('chamber')">Set</button></div>
 </div>
@@ -1921,7 +1921,7 @@ function svAt(ev){var r=$("svBox").getBoundingClientRect();HSV[1]=Math.min(1,Mat
   var hx=hsv2hex(HSV[0],HSV[1],HSV[2]);$("spH").value=hx;$("spW").style.background="#"+hx;drawPick()}
 (function(){var dn=false,b=$("svBox");b.addEventListener("mousedown",function(e){dn=true;svAt(e);e.preventDefault()});
   window.addEventListener("mousemove",function(e){if(dn)svAt(e)});window.addEventListener("mouseup",function(){dn=false})})();
-function editSpool(i){SPI=i;var k=SLOTS[i]||{};$("spT").textContent="Toolhead "+(i+1);
+function editSpool(i){SPI=i;var k=SLOTS[i]||{};$("spT").textContent="T"+i;
   var top=ZRV?ZRM.length:16;var o='<option value="-1">Empty / not set</option>';for(var m=0;m<top;m++)o+='<option value="'+m+'">'+ZRM[m]+'</option>';$("spM").innerHTML=o;
   var mi=(typeof k.midx==="number")?k.midx:-1;if(mi>=top)mi=-1;if(ZRV&&!k.mat)mi=-1;$("spM").value=String(mi);
   $("spN").readOnly=!ZRV;$("spNL").textContent=ZRV?"Nozzle temp (blank = none)":"Nozzle temp (material default, this printer stores no temperature)";$("spM").onchange=spMat;
@@ -2047,7 +2047,7 @@ function renderFil(s,sl){
   var run=busy?act0:-1;
   var sets=[];keys.forEach(function(k,i){if(k==null||sets.some(function(x){return x.indexOf(i)>=0}))return;var m=[];keys.forEach(function(k2,j){if(k2===k)m.push(j)});if(m.length>1)sets.push(m)});
   function nextOf(e){var r=[];if(keys[e]==null)return r;for(var a=1;a<4;a++){var o=(e+a)%4;if(keys[o]===keys[e]&&ready[o])r.push(o)}return r}
-  var T=function(i){return"T"+(i+1)},cx=function(i){return(sl[i]&&sl[i].colour)||"#808080"},mn=function(i){return(sl[i]&&sl[i].material)||""};
+  var T=function(i){return"T"+i},cx=function(i){return(sl[i]&&sl[i].colour)||"#808080"},mn=function(i){return(sl[i]&&sl[i].material)||""};
   var P=function(a,r){return[52+r*Math.sin(a),52-r*Math.cos(a)]},R=function(n){return Math.round(n*100)/100};
   var g="";
   for(var i=0;i<4;i++){var a=i*Math.PI/2+.04,o=(i+1)*Math.PI/2-.04,p1=P(a,50),p2=P(o,50),p3=P(o,31),p4=P(a,31),tp=P((a+o)/2,40.5);
@@ -2073,8 +2073,8 @@ function renderFil(s,sl){
   var off=null;
   if(Number(vars.wm_endless||0)===1&&STATE==="paused"&&act0>=0&&act0<4&&loaded[act0]===false){
     var n0=nextOf(act0)[0];
-    if(n0==null)off={text:"Toolhead "+(act0+1)+" is empty and no toolhead with the same material and colour has filament. Load filament, then resume.",from:act0,to:null};
-    else if(!auto)off={text:"Toolhead "+(act0+1)+" is empty. Toolhead "+(n0+1)+" has the same material and colour ("+mn(n0)+").",from:act0,to:n0}}
+    if(n0==null)off={text:"T"+act0+" is empty and no toolhead with the same material and colour has filament. Load filament, then resume.",from:act0,to:null};
+    else if(!auto)off={text:"T"+act0+" is empty. T"+n0+" has the same material and colour ("+mn(n0)+").",from:act0,to:n0}}
   ENDOFF=off;var ob=$("endOffer");ob.style.display=off?"flex":"none";
   if(off){$("endOfferTxt").textContent=off.text;$("endGo").style.display=off.to!=null?"":"none"}
 }
@@ -2137,7 +2137,7 @@ function render(m){
     var inner=(col||k.material)?((col?'<span style="position:absolute;inset:0;display:flex">'+spool(col,"100%")+'</span>':'')+(col?'':'<span>'+esc(k.material||"set")+'</span>')+(!present?'<small class="nf">no filament</small>':'')+'<span class="pen">&#9998;</span>'):('<span>'+(present?"Set colour":"Empty")+'</span><span class="pen">&#9998;</span>');
     var st2=(present||!col?'':'opacity:.55;');
     h+='<div class="slot'+(act?' act':'')+((col||k.material)?'':' empty')+'" onclick="editSpool('+i+')"><div class="spl'+(col?' sp':'')+'" style="'+st2+'">'+inner+'</div>'
-     +'<div class="tl">T'+(i+1)+(col&&k.material?' '+esc(k.material):'')+(act?' (active)':'')+'</div><div class="tt">'+t(x.temperature)+' / '+(x.target>0?t(x.target):"off")+'</div>'
+     +'<div class="tl">T'+i+(col&&k.material?' '+esc(k.material):'')+(act?' (active)':'')+'</div><div class="tt">'+t(x.temperature)+' / '+(x.target>0?t(x.target):"off")+'</div>'
      +'<div class="tt"><span class="dot '+(present?"on":"red")+'"></span>'+(present?"filament":"empty")+' <span class="dot '+(d&&d.filament_detected?"on":"off")+'" style="margin-left:6px"></span>'+(d&&d.filament_detected?"docked":"out")+'</div>'+tgl(s["filament_switch_sensor path_"+i])+'<svg class="spark" id="hsp'+i+'"></svg></div>';}
   }else if(s.ace&&s.ace.lanes){
     s.ace.lanes.forEach(function(l){var has=!!(l.material||l.color),col=l.color||"";

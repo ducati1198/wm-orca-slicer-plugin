@@ -200,7 +200,7 @@ Without these, Klipper's `print_stats.info` stays empty and Layer shows `-` (Spe
 ### 2.3 Move, Controls and spools
 
 - **Move:** the Y/X pad (the centre **Home** circle homes all axes and asks first), the **Z axis** buttons and the step size (1, 10 or 50 mm). Moves apply at once and are blocked while printing. The **Unload Menu** button (only on printers that have the macro) opens the unload window; it works while paused too. The Z buttons use the printer's Z coordinate.
-- **Controls:** a temperature box and **Set** for Tool 1 to 4, the bed and the chamber, fan sliders (part, auxiliary, air filter), the speed factor (50 to 200 %), and **Cool down**.
+- **Controls:** a temperature box and **Set** for each toolhead (T0 to T3), the bed and the chamber, fan sliders (part, auxiliary, air filter), the speed factor (50 to 200 %), and **Cool down**.
 - **Printer:** **Restart Klipper**, **Restart firmware** (recovers from an MCU shutdown without a full reboot) and **Emergency stop** (same effect as `M112`). These call Moonraker's own restart/emergency-stop endpoints directly, so they work even while Klipper is in an error state, and aren't blocked by a print in progress.
 - **Light:** toggles the chamber light. Works on any printer with a `WM_CHAMBER_LIGHT` Klipper macro, and also on factory printers with no such macro, via the optional live screen refresh helper below (2.4b). The button turns green while the light is on: on a `WM_CHAMBER_LIGHT` printer (vanilla Klipper) this reads the real state straight over Moonraker's own power-device API, no helper needed; on factory printers it needs the helper installed, since that's also what reports the real state back.
 - **Spools:** click a spool in the filament card to set the material, nozzle temperature and colour, then **Save to printer**.
@@ -272,7 +272,7 @@ Lower on the Status page, the tab shows two cards. They appear only when the pri
 - **Endless spool:** another loaded toolhead takes over, but only if it has the **same colour and material**.
 - **Swap automatically:** swap and continue without asking.
 - **Swap on a tangle:** also swap when a tangle sensor pauses the print.
-- The ring and the chips (T1 to T4) show which toolhead is the spare for which, or **no spare**.
+- The ring and the chips (T0 to T3) show which toolhead is the spare for which, or **no spare**.
 
 **ACE Pro card:** the connection state (for example *connected, ready*), the **Dryer** (status, temperature, time left in **h/min**, and **Temp** and **Hour** boxes with **Start** and **Stop** — duration is whole hours only, 0-12) and **Tool map and stats** (the ACE tool map, tool changes, purged length, cuts).
 
